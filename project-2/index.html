@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Across the Globe</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="page">
+    <h1>Across the Globe</h1>
+
+    <form id="searchForm" autocomplete="off">
+      <input id="searchInput" type="text" placeholder="type in your location..." aria-label="Type in your location" spellcheck="false">
+      <p id="status" class="scatter"></p>
+      <p id="caption" class="scatter reveal">POINT A</p>
+    </form>
+
+    <div id="clockA" class="clock reveal">
+      <svg viewBox="-150 -150 300 300"></svg>
+      <p id="timeA" class="clock-time scatter"></p>
+    </div>
+    <div id="clockB" class="clock reveal">
+      <svg viewBox="-150 -150 300 300"></svg>
+      <p id="timeB" class="clock-time scatter"></p>
+    </div>
+
+    <div id="sideA" class="side">
+      <p class="scatter">POINT A</p>
+      <p id="nameA" class="scatter reveal"></p>
+    </div>
+    <div id="sideB" class="side">
+      <p class="scatter">POINT B</p>
+      <p id="nameB" class="scatter reveal"></p>
+    </div>
+
+    <div id="figure">
+      <div id="maps" class="reveal">
+        <div id="mapA" class="map"></div>
+        <div id="mapB" class="map"></div>
+      </div>
+
+      <img id="radar" src="images/radar.png" alt="">
+
+      <div id="sweepClip">
+        <div id="sweepBox">
+          <img id="sweep" src="images/sweep.svg" alt="">
+        </div>
+      </div>
+
+      <img id="geometry" class="reveal" src="images/geometry-radar.png" alt="">
+
+      <div id="anchorA" class="anchor"></div>
+      <div id="anchorB" class="anchor"></div>
+      <div id="anchorCenter" class="anchor"></div>
+
+      <div id="coordsA" class="coords reveal">
+        <p id="latA" class="scatter"></p>
+        <p id="lonA" class="scatter"></p>
+      </div>
+      <div id="coordsB" class="coords reveal">
+        <p id="latB" class="scatter"></p>
+        <p id="lonB" class="scatter"></p>
+      </div>
+    </div>
+
+    <div id="weatherLeft" class="weather reveal">
+      <p id="weatherA" class="scatter"></p>
+      <i id="weatherIconA" class="weather-icon fa-solid"></i>
+    </div>
+    <div id="weatherRight" class="weather reveal">
+      <i id="weatherIconB" class="weather-icon fa-solid"></i>
+      <p id="weatherB" class="scatter"></p>
+    </div>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="map.js"></script>
+</body>
+</html>

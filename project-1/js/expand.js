@@ -61,7 +61,7 @@ bands.forEach((b, i) => {
   b.querySelector('.next').disabled = i === bands.length - 1;
 });
 
-/* ---------- open / close ---------- */
+/* open / close */
 function clearCloud(b) {
   b.querySelector('canvas').width = 0;
   b.querySelectorAll('.comment').forEach(c => c.remove());

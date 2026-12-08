@@ -1,0 +1,345 @@
+
+@font-face {
+  font-family: "Haptik Regular";
+  src: url("fonts/GT-Haptik-Regular-Trial.otf") format("opentype");
+}
+
+@font-face {
+  font-family: "Haptik Rotalic";
+  src: url("fonts/GT-Haptik-Regular-Rotalic-Trial.otf") format("opentype");
+}
+
+:root {
+  --text-color: #219076;
+  --line-color: #2d7161;
+  --text-size: clamp(11px, 1.2vw, 26px);   
+  --ratio: 1.8336;                         
+  --rotation: 0;      
+  --drift: 0px;     
+}
+
+* { 
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: black;
+}
+
+body {
+  color: var(--text-color);
+  font-family: "Haptik Regular", "Montserrat", sans-serif;
+  font-size: var(--text-size);
+
+}
+
+
+#page.rotated,
+#page.rotated input {
+  font-family: "Haptik Rotalic", "Haptik Regular", sans-serif;
+}
+
+h1 {
+  font-size: 1.2rem;     
+  font-weight: normal;  
+  margin-top: 30px;            
+  text-align: center;   
+}
+
+p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#page {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+
+
+.reveal {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+#page.locked .reveal { opacity: 1; }
+
+
+.word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.letter {
+  display: inline-block;
+  transform: translate(calc(var(--dx) * var(--drift)), calc(var(--dy) * var(--drift)));
+}
+
+/* search box*/
+#searchForm {
+  position: absolute;
+  left: 50%;
+  top: 86.8vh;
+  width: max(15.4vw, 200px);
+  transform: translateX(-50%);
+}
+
+#searchInput {
+  display: block;
+  width: 100%;
+  height: calc(1em + 2px);
+  padding: 0 0.8em;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--text-color);
+  border-radius: 0;
+  outline: none;
+  color: var(--text-color);
+  font: inherit;
+  line-height: 1;
+  text-align: center;
+}
+
+#searchInput::placeholder {
+  color: var(--text-color);
+  opacity: 1;
+}
+
+#searchInput:focus-visible {
+  border-bottom-width: 2px;
+}
+
+
+#status,
+#caption {
+  position: absolute;
+  top: calc(100% + 0.9em);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.72em;
+}
+
+
+.clock {
+  position: absolute;
+  width: min(11.9vw, 17vh);    
+  height: min(11.9vw, 17vh);
+}
+
+#clockA { left: 3.8vw; top: 3.5vh; }
+#clockB { right: 3.8vw; top: 3.5vh; }
+
+.clock svg {
+  width: 100%;
+  height: 100%;
+}
+
+.clock line {
+  stroke: var(--text-color);
+  stroke-width: 4;
+}
+
+.clock .hand { stroke-width: 5; }
+
+.clock-time {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin-top: 0.4em;
+  font-size: 0.8em;
+  white-space: nowrap;
+}
+
+
+.side {
+  position: absolute;
+  top: 47.4%;
+  transform: translateY(-0.7em);   
+  line-height: 1.45;
+}
+
+.side p { line-height: 1.45; }
+
+#sideA { left: 1.4vw;  max-width: 7.6vw; }
+#sideB { right: 1.4vw; max-width: 7.6vw; text-align: right; }
+
+
+.weather {
+  position: absolute;
+  bottom: 4.6vh;
+  display: flex;
+  align-items: center;
+  gap: 3.4vw;
+}
+
+#weatherLeft  { left: 5.6vw; }
+#weatherRight { right: 5.6vw; }
+
+
+.weather-icon {
+  flex: none;
+  width: 1.2em;            
+  text-align: center;
+  font-size: 2.2em;
+  line-height: 1;
+}
+
+#credit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1vh;
+  text-align: center;
+  font-size: 0.6em;
+  opacity: 0.6;
+}
+
+
+#figure {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: min(82vw, calc(72vh * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  transform: translate(-50%, -50%);
+  container-type: inline-size;  
+}
+
+
+#maps {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  -webkit-mask-image: radial-gradient(ellipse closest-side at 50% 50%,
+    black 30%, rgba(0, 0, 0, 0.85) 55%, rgba(0, 0, 0, 0.5) 76%, rgba(0, 0, 0, 0.18) 92%, transparent 100%);
+  mask-image: radial-gradient(ellipse closest-side at 50% 50%,
+    black 30%, rgba(0, 0, 0, 0.85) 55%, rgba(0, 0, 0, 0.5) 76%, rgba(0, 0, 0, 0.18) 92%, transparent 100%);
+}
+
+.map {
+  flex: 1;
+  background: black;
+  filter: brightness(0.65) saturate(0.85);
+}
+
+
+#radar,
+#geometry {
+  position: absolute;
+  pointer-events: none;
+}
+
+#sweepClip {
+  position: absolute;
+  inset: 0;
+  clip-path: ellipse(49.95% 49.9% at 50% 50%);
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+
+#page.locked #sweepClip { opacity: 0; }
+
+
+#sweepBox {
+  position: absolute;
+  aspect-ratio: 1;
+}
+
+#sweep {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+
+.anchor { position: absolute; width: 0; height: 0; }
+#anchorA { left: var(--ax); top: var(--ay); }
+#anchorB { left: var(--bx); top: var(--by); }
+#anchorCenter { left: var(--cx); top: var(--cy); }
+
+
+.coords {
+  position: absolute;
+  font-size: 1.45cqw;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#coordsA {
+  right: calc(100% - var(--ax) + 5.2%);
+  top: calc(var(--ay) - 2.5%);
+  transform: translateY(-50%);
+  text-align: right;
+}
+
+#coordsB {
+  left: calc(var(--bx) - 2.2%);
+  top: calc(var(--by) + 13%);
+  transform: translateY(-50%);
+}
+
+
+@media (max-aspect-ratio: 1/1) {
+  :root { --text-size: clamp(10px, 3vw, 18px); }
+
+  #figure { width: 96vw; top: 46%; }
+
+  #searchForm { top: 84vh; }
+
+  .coords { font-size: max(1.45cqw, 10px); }
+  #coordsA { right: auto; left: 0; top: 112%; transform: none; text-align: left; }
+  #coordsB { left: auto; right: 0; top: 112%; transform: none; text-align: right; }
+
+  .side { top: 25vh; transform: none; }
+  #sideA { left: 4vw;  max-width: 40vw; }
+  #sideB { right: 4vw; max-width: 40vw; }
+
+  .clock { width: 24vw; height: 24vw; }
+  #clockA { left: 3vw;  top: 11vh; }
+  #clockB { right: 3vw; top: 11vh; }
+
+  .weather { bottom: 8vh; gap: 3vw; }
+  #weatherLeft  { left: 4vw; }
+  #weatherRight { right: 4vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  #sweepClip { transition: none; }
+}
+
+
+#page.guides .reveal { opacity: 1; }
+#page.guides #sweepClip { opacity: 1; }
+
+#page.guides .anchor::after {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  border: 1px solid red;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 0, 0, 0.35);
+}
+
+#page.guides #radar,
+#page.guides #geometry { outline: 1px dashed red; }
+
+#page.guides #figure { outline: 1px dotted yellow; }
