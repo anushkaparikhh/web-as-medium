@@ -17,10 +17,12 @@ const DESIGN = {
   center: { x: 755.5, y: 492.5 },
 
 
-  radar:    { file: "images/radar.png",    x: 194, y: 178, w: 1124, h: 613 },  
+  radar:    { file: "images/geometry-radar.png",    x: 194, y: 178, w: 1124, h: 613 },  
   geometry: { file: "images/geometry-radar.png", x: 194, y: 178, w: 1124, h: 613 },   
   sweep:    { file: "images/sweep.svg" }                                   
 };
+
+const LANDING_IMAGES = { a: "", b: "" };
 
 const esriUrl = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer";
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -33,6 +35,9 @@ let offsetA = 0;        // time zone
 let offsetB = 0;
 let latestSearch = 0;   
 let views = null;       
+let hasSearched = false;   //before search
+let zoneA = "";            // time zone names
+let zoneB = "";
 
 
 function applyDesign() {
@@ -88,7 +93,7 @@ function setText(id, text) {
 function setLetters(element, text) {
   if (element.dataset.text === text) return;  
 
-  // Then only swap the characters, so every letter keeps its own direction.
+  // swap the characters
   const shape = Array.from(text).map(function (c) { return c === " " ? " " : "x"; }).join("");
   const letters = element.querySelectorAll(".letter");
 
@@ -135,7 +140,7 @@ function showStatus(message) {
 }
 
 document.querySelectorAll(".scatter").forEach(function (element) {
-  setLetters(element, element.textContent.trim());
+  setLetters(element, element.textContent.trim().replace(/\s+/g, " "));
 });
 
 
@@ -271,8 +276,22 @@ const mapOptions = {
 const mapA = L.map("mapA", mapOptions).setView([0, 0], 2);
 const mapB = L.map("mapB", mapOptions).setView([0, 0], 2);
 
-L.tileLayer(esriUrl + "/tile/{z}/{y}/{x}", { maxZoom: 20, maxNativeZoom: 19 }).addTo(mapA);
-L.tileLayer(esriUrl + "/tile/{z}/{y}/{x}", { maxZoom: 20, maxNativeZoom: 19 }).addTo(mapB);
+const tilesA = L.tileLayer(esriUrl + "/tile/{z}/{y}/{x}", { maxZoom: 20, maxNativeZoom: 19 }).addTo(mapA);
+const tilesB = L.tileLayer(esriUrl + "/tile/{z}/{y}/{x}", { maxZoom: 20, maxNativeZoom: 19 }).addTo(mapB);
+
+let tilesLoaded = 0;
+let tileErrors = 0;
+
+[tilesA, tilesB].forEach(function (layer) {
+  layer.on("tileload", function () { tilesLoaded++; });
+  layer.on("tileerror", function (error) {
+    tileErrors++;
+    if (tilesLoaded === 0 && tileErrors === 3) {
+      console.warn("Satellite images are not loading:", error.tile.src);
+      showStatus("Satellite images could not load");
+    }
+  });
+});
 
 
 function getDotPosition(mapBoxId, anchorId) {
@@ -306,6 +325,15 @@ function showViews() {
 }
 
 window.addEventListener("resize", showViews);
+
+[["mapA", LANDING_IMAGES.a], ["mapB", LANDING_IMAGES.b]].forEach(function (pair) {
+  if (pair[1] !== "") {
+    const box = document.getElementById(pair[0]);
+    box.style.backgroundImage = 'url("' + pair[1] + '")';
+    box.style.backgroundSize = "cover";
+    box.style.backgroundPosition = "center";
+  }
+});
 
 
 async function findZoom(lat, lon, startZoom) {
@@ -350,6 +378,20 @@ function getAntipode(lat, lon) {
 
 
 
+
+async function showMaps(place, other, searchNumber) {
+  const startZoom = getStartZoom(place.box);
+  const zoomA = await findZoom(place.lat, place.lon, startZoom);
+  const zoomB = await findZoom(other.lat, other.lon, startZoom);
+  if (searchNumber !== latestSearch) return false;
+
+  views = {
+    a: { lat: place.lat, lon: place.lon, zoom: zoomA },
+    b: { lat: other.lat, lon: other.lon, zoom: zoomB }
+  };
+  showViews();
+  return true;
+}
 
 async function findPlaceNominatim(query) {
   const url = "https://nominatim.openstreetmap.org/search?q=" + encodeURIComponent(query) +
@@ -435,7 +477,7 @@ async function findNameAt(lat, lon) {
 // weather
 async function getWeather(lat, lon) {
   const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
-              "&daily=temperature_2m_max,temperature_2m_min&current=weather_code" +
+              "&daily=temperature_2m_max,temperature_2m_min&current=weather_code,temperature_2m" +
               "&temperature_unit=fahrenheit&timezone=auto&forecast_days=1";
   const response = await fetch(url);
   if (!response.ok) throw new Error("Weather error " + response.status);
@@ -472,6 +514,19 @@ function getTimeOffset(weather, lon) {
   return weather.utc_offset_seconds;
 }
 
+// "GMT+8", "GMT-5", or just "GMT"
+function formatZone(offsetSeconds) {
+  const hours = offsetSeconds / 3600;
+  if (hours === 0) return "GMT";
+  return "GMT" + (hours > 0 ? "+" : "") + hours;
+}
+
+// time zone (estimated offset for ocean)
+function getTimeZoneName(weather, offsetSeconds) {
+  if (weather.timezone === "GMT" && offsetSeconds !== 0) return formatZone(offsetSeconds);
+  return weather.timezone_abbreviation;
+}
+
 async function showWeather(place, other) {
   try {
     const weatherA = await getWeather(place.lat, place.lon);
@@ -481,18 +536,22 @@ async function showWeather(place, other) {
     setText("weatherB", formatTemps(weatherB));
     showIcon("weatherIconA", pickIcon(weatherA.current.weather_code));
     showIcon("weatherIconB", pickIcon(weatherB.current.weather_code));
-    document.title = Math.round(weatherA.daily.temperature_2m_max[0]) + "º · How do we get there?";
 
     offsetA = getTimeOffset(weatherA, place.lon);
     offsetB = getTimeOffset(weatherB, other.lon);
+    zoneA = getTimeZoneName(weatherA, offsetA);
+    zoneB = getTimeZoneName(weatherB, offsetB);
   } catch (error) {
     console.warn("Weather failed:", error);
+    showStatus("Weather could not load");
     setText("weatherA", "Low -- High --");
     setText("weatherB", "Low -- High --");
     showIcon("weatherIconA", "fa-cloud");
     showIcon("weatherIconB", "fa-cloud");
     offsetA = Math.round(place.lon / 15) * 3600;
     offsetB = Math.round(other.lon / 15) * 3600;
+    zoneA = formatZone(offsetA);
+    zoneB = formatZone(offsetB);
   }
 }
 
@@ -512,25 +571,34 @@ function drawClock(id) {
   document.querySelector("#" + id + " svg").innerHTML = html;
 }
 
-function updateClock(letter, offsetSeconds) {
-  const clock = document.getElementById("clock" + letter);
+// The time in a place
+function getClockTime(offsetSeconds) {
   const time = new Date(Date.now() + offsetSeconds * 1000);
   const hours = time.getUTCHours();
   const minutes = time.getUTCMinutes();
 
-  const hourAngle = (hours % 12) * 30 + minutes / 2;
-  const minuteAngle = minutes * 6;
+  const hour12 = hours % 12 || 12;
+  const ampm = hours < 12 ? "AM" : "PM";
+  const text = hour12 + ":" + String(minutes).padStart(2, "0") + " " + ampm;
+
+  return { hours: hours, minutes: minutes, text: text };
+}
+
+function updateClock(letter, offsetSeconds, zone) {
+  const clock = document.getElementById("clock" + letter);
+  const time = getClockTime(offsetSeconds);
+
+  const hourAngle = (time.hours % 12) * 30 + time.minutes / 2;
+  const minuteAngle = time.minutes * 6;
   clock.querySelector(".hour").setAttribute("transform", "rotate(" + hourAngle + ")");
   clock.querySelector(".minute").setAttribute("transform", "rotate(" + minuteAngle + ")");
 
-  const hour12 = hours % 12 || 12;
-  const ampm = hours < 12 ? "AM" : "PM";
-  setText("time" + letter, hour12 + ":" + String(minutes).padStart(2, "0") + " " + ampm);
+  setText("time" + letter, (time.text + " " + zone).trim());
 }
 
 function updateClocks() {
-  updateClock("A", offsetA);
-  updateClock("B", offsetB);
+  updateClock("A", offsetA, zoneA);
+  updateClock("B", offsetB, zoneB);
 }
 
 drawClock("clockA");
@@ -555,7 +623,7 @@ async function search(query) {
   const input = document.getElementById("searchInput");
 
   try {
-    showStatus("Searching...");
+    showStatus("exploring...");
     unlockRadar();   
 
 
@@ -569,6 +637,9 @@ async function search(query) {
 
 
     lockRadar();
+    hasSearched = true;                    // the landing page tooltip is done
+    page.classList.add("searched");
+    hideTooltip();
     input.value = "";                
     const other = getAntipode(place.lat, place.lon);
 
@@ -580,16 +651,8 @@ async function search(query) {
     setText("latB", formatLat(other.lat));
     setText("lonB", formatLon(other.lon));
 
-    const startZoom = getStartZoom(place.box);
-    const zoomA = await findZoom(place.lat, place.lon, startZoom);
-    const zoomB = await findZoom(other.lat, other.lon, startZoom);
-    if (thisSearch !== latestSearch) return;
-
-    views = {
-      a: { lat: place.lat, lon: place.lon, zoom: zoomA },
-      b: { lat: other.lat, lon: other.lon, zoom: zoomB }
-    };
-    showViews();
+    const shown = await showMaps(place, other, thisSearch);
+    if (!shown) return;
     showStatus("");
 
     findNameAt(other.lat, other.lon).then(function (name) {
@@ -607,6 +670,145 @@ async function search(query) {
 }
 
 
+// landing page
+const LANDING_QUERY = "Malay Archipelago";
+
+const LANDING_FALLBACK = { lat: -2, lon: 118, box: [-11, 8, 95, 141], name: "Malay Archipelago" };
+
+async function loadLanding() {
+  const thisSearch = latestSearch;   
+
+  let place = null;
+  try {
+    place = await findPlace(LANDING_QUERY);
+  } catch (error) {
+    console.warn("Landing page place search failed:", error);
+  }
+  if (place === null) place = LANDING_FALLBACK;
+
+  const other = getAntipode(place.lat, place.lon);
+  loadLandingInfo(place, other);   // for the tooltip 
+  await showMaps(place, other, thisSearch);
+}
+
+// fallback
+const startOther = getAntipode(LANDING_FALLBACK.lat, LANDING_FALLBACK.lon);
+const startZoom = getStartZoom(LANDING_FALLBACK.box);
+views = {
+  a: { lat: LANDING_FALLBACK.lat, lon: LANDING_FALLBACK.lon, zoom: startZoom },
+  b: { lat: startOther.lat, lon: startOther.lon, zoom: startZoom }
+};
+showViews();
+loadLanding();
+
+
+// tooltip
+const tooltip = document.getElementById("tooltip");
+const tipName = document.getElementById("tipName");
+const tipLat = document.getElementById("tipLat");
+const tipLon = document.getElementById("tipLon");
+const tipInfo = document.getElementById("tipInfo");
+
+let landingInfo = { a: null, b: null };
+
+async function loadLandingInfo(place, other) {
+  const a = { lat: place.lat, lon: place.lon, name: place.name, status: "loading" };
+  const b = { lat: other.lat, lon: other.lon, name: guessOcean(other.lat, other.lon), status: "loading" };
+  landingInfo = { a: a, b: b };
+
+  findNameAt(other.lat, other.lon).then(function (name) { b.name = name; });
+
+  [a, b].forEach(async function (point) {
+    try {
+      const weather = await getWeather(point.lat, point.lon);
+      point.temperature = Math.round(weather.current.temperature_2m);
+      point.offset = getTimeOffset(weather, point.lon);
+      point.zone = getTimeZoneName(weather, point.offset);
+      point.status = "ready";
+    } catch (error) {
+      console.warn("Weather failed:", error);
+      point.status = "failed";
+    }
+  });
+}
+
+//mouse tooltip appear on oval only
+function isInsideEllipse(event) {
+  const box = document.getElementById("figure").getBoundingClientRect();
+  const x = (event.clientX - box.left) / box.width * 2 - 1;     // -1 at the left edge, 1 at the right
+  const y = (event.clientY - box.top) / box.height * 2 - 1;     // -1 at the top, 1 at the bottom
+  return x * x + y * y <= 1;
+}
+
+function hideTooltip() {
+  tooltip.classList.remove("visible");
+}
+
+function showTooltip(event, point) {
+  if (hasSearched || point === null || !isInsideEllipse(event)) {
+    hideTooltip();
+    return;
+  }
+
+  tipName.textContent = point.name;
+  tipLat.textContent = formatLat(point.lat);
+  tipLon.textContent = formatLon(point.lon);
+
+  if (point.status === "ready") {
+    tipInfo.textContent = point.temperature + "°F  " + getClockTime(point.offset).text + " " + point.zone;
+  } else if (point.status === "failed") {
+    tipInfo.textContent = "Weather unavailable";
+  } else {
+    tipInfo.textContent = "...";
+  }
+
+  tooltip.classList.add("visible");
+  const gap = 16;
+  let x = event.clientX + gap;
+  let y = event.clientY + gap;
+  if (x + tooltip.offsetWidth > window.innerWidth) x = event.clientX - gap - tooltip.offsetWidth;
+  if (y + tooltip.offsetHeight > window.innerHeight) y = event.clientY - gap - tooltip.offsetHeight;
+  tooltip.style.left = x + "px";
+  tooltip.style.top = y + "px";
+}
+
+mapA.on("mousemove", function (e) { showTooltip(e.originalEvent, landingInfo.a); });
+mapB.on("mousemove", function (e) { showTooltip(e.originalEvent, landingInfo.b); });
+mapA.on("mouseout", hideTooltip);
+mapB.on("mouseout", hideTooltip);
+
+
+// about screen
+const about = document.getElementById("about");
+const app = document.getElementById("app");
+const aboutButton = document.getElementById("aboutButton");
+
+function showAbout() {
+  hideTooltip();
+  about.classList.remove("hidden");
+  app.inert = true;     
+  about.focus();
+}
+
+function hideAbout() {
+  about.classList.add("hidden");
+  app.inert = false;
+  aboutButton.focus();
+}
+
+about.addEventListener("click", hideAbout);
+about.addEventListener("keydown", function (event) {
+  if (event.key === "Enter" || event.key === " " || event.key === "Escape") {
+    event.preventDefault();
+    hideAbout();
+  }
+});
+aboutButton.addEventListener("click", showAbout);
+
+showAbout(); 
+
+
+// search function
 document.getElementById("searchForm").addEventListener("submit", function (event) {
   event.preventDefault();  
 

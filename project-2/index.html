@@ -4,78 +4,98 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Across the Globe</title>
-
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main id="page">
-    <h1>Across the Globe</h1>
+    <div id="app">
 
-    <form id="searchForm" autocomplete="off">
-      <input id="searchInput" type="text" placeholder="type in your location..." aria-label="Type in your location" spellcheck="false">
-      <p id="status" class="scatter"></p>
-      <p id="caption" class="scatter reveal">POINT A</p>
-    </form>
+      <header id="header">
+        <h1>Across the Globe</h1>
+        <button id="aboutButton" type="button" aria-label="About this site">i</button>
+      </header>
 
-    <div id="clockA" class="clock reveal">
-      <svg viewBox="-150 -150 300 300"></svg>
-      <p id="timeA" class="clock-time scatter"></p>
-    </div>
-    <div id="clockB" class="clock reveal">
-      <svg viewBox="-150 -150 300 300"></svg>
-      <p id="timeB" class="clock-time scatter"></p>
-    </div>
+      <form id="searchForm" autocomplete="off">
+        <input id="searchInput" type="text" placeholder="type in a country or city" aria-label="Type in a country or city" spellcheck="false">
+        <p id="status" class="scatter"></p>
+        <p id="caption" class="scatter reveal"></p>
+      </form>
 
-    <div id="sideA" class="side">
-      <p class="scatter">POINT A</p>
-      <p id="nameA" class="scatter reveal"></p>
-    </div>
-    <div id="sideB" class="side">
-      <p class="scatter">POINT B</p>
-      <p id="nameB" class="scatter reveal"></p>
-    </div>
-
-    <div id="figure">
-      <div id="maps" class="reveal">
-        <div id="mapA" class="map"></div>
-        <div id="mapB" class="map"></div>
+      <div id="clockA" class="clock reveal">
+        <svg viewBox="-125 -125 250 250"></svg>
+        <p id="timeA" class="clock-time scatter"></p>
+      </div>
+      <div id="clockB" class="clock reveal">
+        <svg viewBox="-125 -125 250 250"></svg>
+        <p id="timeB" class="clock-time scatter"></p>
       </div>
 
-      <img id="radar" src="images/radar.png" alt="">
+      <div id="sideA" class="side">
+        <p class="scatter">POINT A</p>
+        <p id="nameA" class="scatter reveal"></p>
+      </div>
+      <div id="sideB" class="side">
+        <p class="scatter">POINT B</p>
+        <p id="nameB" class="scatter reveal"></p>
+      </div>
 
-      <div id="sweepClip">
-        <div id="sweepBox">
-          <img id="sweep" src="images/sweep.svg" alt="">
+      <div id="figure">
+        <div id="maps">
+          <div id="mapA" class="map"></div>
+          <div id="mapB" class="map"></div>
+        </div>
+
+        <img id="radar" src="images/geometry-radar.png" alt="3 oval layered lines that mimic a radar tool.">
+
+        <div id="sweepClip">
+          <div id="sweepBox">
+            <img id="sweep" src="images/sweep.svg" alt="A radar line with a gradient that rotates to follow the radar.">
+          </div>
+        </div>
+
+        <img id="geometry" class="reveal" src="images/geometry-radar.png" alt="3 oval layered lines that mimic a radar tool.">
+
+        <div id="anchorA" class="anchor"></div>
+        <div id="anchorB" class="anchor"></div>
+        <div id="anchorCenter" class="anchor"></div>
+
+        <div id="coordsA" class="coords reveal">
+          <p id="latA" class="scatter"></p>
+          <p id="lonA" class="scatter"></p>
+        </div>
+        <div id="coordsB" class="coords reveal">
+          <p id="latB" class="scatter"></p>
+          <p id="lonB" class="scatter"></p>
         </div>
       </div>
 
-      <img id="geometry" class="reveal" src="images/geometry-radar.png" alt="">
-
-      <div id="anchorA" class="anchor"></div>
-      <div id="anchorB" class="anchor"></div>
-      <div id="anchorCenter" class="anchor"></div>
-
-      <div id="coordsA" class="coords reveal">
-        <p id="latA" class="scatter"></p>
-        <p id="lonA" class="scatter"></p>
+      <div id="weatherLeft" class="weather reveal">
+        <p id="weatherA" class="scatter"></p>
+        <i id="weatherIconA" class="weather-icon fa-solid"></i>
       </div>
-      <div id="coordsB" class="coords reveal">
-        <p id="latB" class="scatter"></p>
-        <p id="lonB" class="scatter"></p>
+      <div id="weatherRight" class="weather reveal">
+        <i id="weatherIconB" class="weather-icon fa-solid"></i>
+        <p id="weatherB" class="scatter"></p>
       </div>
+
+      <div id="tooltip" role="tooltip">
+        <p id="tipName"></p>
+        <p id="tipLat"></p>
+        <p id="tipLon"></p>
+        <p id="tipInfo"></p>
+      </div>
+
     </div>
 
-    <div id="weatherLeft" class="weather reveal">
-      <p id="weatherA" class="scatter"></p>
-      <i id="weatherIconA" class="weather-icon fa-solid"></i>
-    </div>
-    <div id="weatherRight" class="weather reveal">
-      <i id="weatherIconB" class="weather-icon fa-solid"></i>
-      <p id="weatherB" class="scatter"></p>
-    </div>
+    <section id="about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" tabindex="0">
+      <h2 id="aboutTitle">Across the Globe</h2>
+      <div id="aboutText">
+        <p>Across the Globe is a platform that invites you to explore your location relative to a place opposite in the world. What does it mean to have information about a place such as time, imagery, temperature, and coordinates without having experienced the space? This website is meant to create an awareness of distance from our existence in the world. Imagery is used from Esri and weather data is sourced from Open-Meteo.</p>
+        <p class="scatter">Click anywhere to continue</p>
+      </div>
+    </section>
 
   </main>
 

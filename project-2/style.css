@@ -1,4 +1,3 @@
-
 @font-face {
   font-family: "Haptik Regular";
   src: url("fonts/GT-Haptik-Regular-Trial.otf") format("opentype");
@@ -12,10 +11,11 @@
 :root {
   --text-color: #219076;
   --line-color: #2d7161;
-  --text-size: clamp(11px, 1.2vw, 26px);   
-  --ratio: 1.8336;                         
-  --rotation: 0;      
-  --drift: 0px;     
+  --text-size: clamp(11px, 1.2vw, 26px);
+  --rotation: 0;
+  --drift: 0px;
+  --edge: 2.4vw;
+  --bottom: 3.6vh;
 }
 
 * { 
@@ -30,7 +30,7 @@ html, body {
 
 body {
   color: var(--text-color);
-  font-family: "Haptik Regular", "Montserrat", sans-serif;
+  font-family: "Haptik Regular", "Haptik", sans-serif;
   font-size: var(--text-size);
 
 }
@@ -41,11 +41,42 @@ body {
   font-family: "Haptik Rotalic", "Haptik Regular", sans-serif;
 }
 
+#header {
+  position: absolute;
+  top: 5vh;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  white-space: nowrap;
+}
+
 h1 {
-  font-size: 1.2rem;     
-  font-weight: normal;  
-  margin-top: 30px;            
-  text-align: center;   
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: normal;
+}
+
+#aboutButton {
+  width: 1.7em;
+  height: 1.7em;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--text-color);
+  border-radius: 50%;
+  color: var(--text-color);
+  font: inherit;
+  font-size: 0.85em;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+#aboutButton:hover,
+#aboutButton:focus-visible {
+  background: rgba(33, 144, 118, 0.2);
+  outline: none;
 }
 
 p {
@@ -68,6 +99,11 @@ p {
   overflow: hidden;
 }
 
+#app {
+  position: absolute;
+  inset: 0;
+}
+
 
 
 .reveal {
@@ -75,7 +111,9 @@ p {
   transition: opacity 1s ease;
 }
 
-#page.locked .reveal { opacity: 1; }
+#page.locked .reveal { 
+  opacity: 1; 
+}
 
 
 .word {
@@ -92,8 +130,9 @@ p {
 #searchForm {
   position: absolute;
   left: 50%;
-  top: 86.8vh;
+  bottom: var(--bottom);
   width: max(15.4vw, 200px);
+  height: calc(1em + 2px);        
   transform: translateX(-50%);
 }
 
@@ -123,25 +162,31 @@ p {
 }
 
 
+
 #status,
 #caption {
   position: absolute;
-  top: calc(100% + 0.9em);
+  bottom: calc(100% + 0.8em);
   left: 0;
   right: 0;
   text-align: center;
-  font-size: 0.72em;
+  font-size: 1em;
 }
 
 
 .clock {
   position: absolute;
-  width: min(11.9vw, 17vh);    
-  height: min(11.9vw, 17vh);
+  top: 5vh;
+  width: min(9.9vw, 14.2vh);
+  height: min(9.9vw, 14.2vh);
 }
 
-#clockA { left: 3.8vw; top: 3.5vh; }
-#clockB { right: 3.8vw; top: 3.5vh; }
+#clockA { 
+  left: var(--edge); 
+}
+#clockB { 
+  right: var(--edge); 
+}
 
 .clock svg {
   width: 100%;
@@ -153,7 +198,9 @@ p {
   stroke-width: 4;
 }
 
-.clock .hand { stroke-width: 5; }
+.clock .hand { 
+  stroke-width: 5; 
+}
 
 .clock-time {
   position: absolute;
@@ -161,7 +208,7 @@ p {
   top: 50%;
   transform: translate(-50%, -50%);
   margin-top: 0.4em;
-  font-size: 0.8em;
+  font-size: 0.7em;
   white-space: nowrap;
 }
 
@@ -173,29 +220,42 @@ p {
   line-height: 1.45;
 }
 
-.side p { line-height: 1.45; }
+.side p { 
+  line-height: 1.45; 
+}
 
-#sideA { left: 1.4vw;  max-width: 7.6vw; }
-#sideB { right: 1.4vw; max-width: 7.6vw; text-align: right; }
-
+#sideA { 
+  left: var(--edge);  
+  max-width: 6.6vw; 
+}
+#sideB { 
+  right: var(--edge); 
+  max-width: 6.6vw; 
+  text-align: right; 
+}
 
 .weather {
   position: absolute;
-  bottom: 4.6vh;
+  bottom: var(--bottom);
+  height: calc(1em + 2px);        
   display: flex;
   align-items: center;
-  gap: 3.4vw;
+  gap: 0.9em;
+  white-space: nowrap;
 }
 
-#weatherLeft  { left: 5.6vw; }
-#weatherRight { right: 5.6vw; }
-
+#weatherLeft  { 
+  left: var(--edge); 
+}
+#weatherRight { 
+  right: var(--edge); 
+}
 
 .weather-icon {
   flex: none;
-  width: 1.2em;            
+  width: 1.3em;                   
   text-align: center;
-  font-size: 2.2em;
+  font-size: 1.3em;
   line-height: 1;
 }
 
@@ -203,10 +263,11 @@ p {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 1vh;
+  bottom: 0.7vh;
   text-align: center;
   font-size: 0.6em;
   opacity: 0.6;
+  pointer-events: none;
 }
 
 
@@ -237,6 +298,10 @@ p {
   filter: brightness(0.65) saturate(0.85);
 }
 
+#page:not(.searched) .map { 
+  cursor: crosshair; 
+}
+
 
 #radar,
 #geometry {
@@ -252,7 +317,9 @@ p {
   transition: opacity 0.8s ease;
 }
 
-#page.locked #sweepClip { opacity: 0; }
+#page.locked #sweepClip { 
+  opacity: 0; 
+}
 
 
 #sweepBox {
@@ -267,11 +334,26 @@ p {
 }
 
 
-.anchor { position: absolute; width: 0; height: 0; }
-#anchorA { left: var(--ax); top: var(--ay); }
-#anchorB { left: var(--bx); top: var(--by); }
-#anchorCenter { left: var(--cx); top: var(--cy); }
+.anchor { 
+  position: absolute; 
+  width: 0; 
+  height: 0; 
+}
 
+#anchorA { 
+  left: var(--ax);
+  top: var(--ay); 
+}
+
+#anchorB { 
+  left: var(--bx); 
+  top: var(--by); 
+}
+
+#anchorCenter { 
+  left: var(--cx); 
+  top: var(--cy); 
+}
 
 .coords {
   position: absolute;
@@ -294,38 +376,21 @@ p {
 }
 
 
-@media (max-aspect-ratio: 1/1) {
-  :root { --text-size: clamp(10px, 3vw, 18px); }
-
-  #figure { width: 96vw; top: 46%; }
-
-  #searchForm { top: 84vh; }
-
-  .coords { font-size: max(1.45cqw, 10px); }
-  #coordsA { right: auto; left: 0; top: 112%; transform: none; text-align: left; }
-  #coordsB { left: auto; right: 0; top: 112%; transform: none; text-align: right; }
-
-  .side { top: 25vh; transform: none; }
-  #sideA { left: 4vw;  max-width: 40vw; }
-  #sideB { right: 4vw; max-width: 40vw; }
-
-  .clock { width: 24vw; height: 24vw; }
-  #clockA { left: 3vw;  top: 11vh; }
-  #clockB { right: 3vw; top: 11vh; }
-
-  .weather { bottom: 8vh; gap: 3vw; }
-  #weatherLeft  { left: 4vw; }
-  #weatherRight { right: 4vw; }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .reveal,
-  #sweepClip { transition: none; }
+  #sweepClip,
+  #about,
+  #tooltip { transition: none; }
 }
 
 
-#page.guides .reveal { opacity: 1; }
-#page.guides #sweepClip { opacity: 1; }
+#page.guides .reveal { 
+  opacity: 1; 
+}
+#page.guides #sweepClip { 
+  opacity: 1; 
+}
 
 #page.guides .anchor::after {
   content: "";
@@ -340,6 +405,77 @@ p {
 }
 
 #page.guides #radar,
-#page.guides #geometry { outline: 1px dashed red; }
+#page.guides #geometry { 
+  outline: 1px dashed red; 
+}
 
-#page.guides #figure { outline: 1px dotted yellow; }
+#page.guides #figure { 
+  outline: 1px dotted yellow; 
+}
+
+
+#tooltip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  padding: 0.6em 0.9em;
+  background: rgba(0, 0, 0, 0.85);
+  border: 1px solid var(--line-color);
+  font-size: 0.8em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+#tooltip.visible { 
+  opacity: 1; 
+}
+#tipName { 
+  margin-bottom: 0.4em; 
+}
+
+/*about screen*/
+#about {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: black;
+  cursor: pointer;
+  outline: none;
+  opacity: 1;
+  transition: opacity 0.6s ease, visibility 0s;
+}
+
+#about.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+}
+
+#aboutTitle {
+  position: absolute;
+  left: var(--edge);
+  top: 48.5vh;
+  margin: 0;
+  font-family: "Haptik Rotalic", "Haptik Regular", sans-serif;
+  font-size: 1em;
+  font-weight: normal;
+}
+
+#aboutText {
+  position: absolute;
+  left: 40vw;
+  top: 49vh;
+  width: 31vw;
+  font-size: calc(var(--text-size) * 1.1);
+}
+
+#aboutText p { 
+  line-height: 1.3; 
+}
+#aboutText p + p { 
+  margin-top: 1.4em; 
+}
