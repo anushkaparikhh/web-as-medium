@@ -1,4 +1,5 @@
 // open metero + esri + open street map //
+// used AI for assistance on understanding Javascript syntax
 
 const CHANGE_AFTER = 120;     // seconds
 const ROTATE_TIME = 5;        
@@ -637,7 +638,7 @@ async function search(query) {
 
 
     lockRadar();
-    hasSearched = true;                    // the landing page tooltip is done
+    hasSearched = true;                    // the landing page tooltip 
     page.classList.add("searched");
     hideTooltip();
     input.value = "";                

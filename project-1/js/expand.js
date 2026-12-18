@@ -1,3 +1,4 @@
+// used AI for assistance on understanding Javascript syntax
 const $ = id => document.getElementById(id);
 const stage = $('stage');
 const PLAY  = '<svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>';
